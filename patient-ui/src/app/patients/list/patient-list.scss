@@ -1,0 +1,52 @@
+.toolbar {
+  display: flex;
+  gap: 0.5rem;
+
+  input {
+    min-width: 320px;
+  }
+}
+
+.table-wrap {
+  padding: 0;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+th {
+  background: var(--surface-alt);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.clickable {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--primary-light);
+  }
+}
+
+.mono {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 2rem;
+}

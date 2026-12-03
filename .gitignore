@@ -1,0 +1,21 @@
+# Secrets — never commit (JWT_SECRET, DB passwords)
+.env
+.env.*
+
+# Build output
+patient-service/target/
+patient-ui/dist/
+patient-ui/.angular/
+node_modules/
+
+# Playwright
+test-results/
+playwright-report/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+~$*

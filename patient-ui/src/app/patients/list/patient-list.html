@@ -1,0 +1,56 @@
+<header class="page-header">
+  <div>
+    <h1>Patients</h1>
+    <p class="muted">{{ filtered().length }} of {{ patients().length }} records</p>
+  </div>
+  <div class="toolbar">
+    <input type="search" placeholder="Filter by name, city, district, mobile or ID" aria-label="Filter patients"
+           [value]="query()" (input)="query.set($any($event.target).value)" />
+    <button type="button" class="btn" (click)="load()" [disabled]="loading()">Refresh</button>
+  </div>
+</header>
+
+@if (error(); as message) {
+  <div class="alert alert-error" role="alert">{{ message }}</div>
+}
+
+@if (loading()) {
+  <p class="muted" aria-live="polite">Loading patients…</p>
+} @else if (!error()) {
+  <div class="card table-wrap">
+    <table data-testid="patient-table">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Name</th>
+          <th scope="col">Age / Gender</th>
+          <th scope="col">Mobile</th>
+          <th scope="col">Aadhaar</th>
+          <th scope="col">City / District</th>
+          <th scope="col">State</th>
+          <th scope="col">Registered</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of filtered(); track p.id) {
+          <tr (click)="open(p)" class="clickable">
+            <td>{{ p.id }}</td>
+            <td><a [routerLink]="['/patients', p.id]" (click)="$event.stopPropagation()">{{ p.fullName }}</a></td>
+            <td>{{ ageOf(p.dateOfBirth) }} / {{ p.gender }}</td>
+            <td>{{ p.mobileNumber }}</td>
+            <td class="mono">{{ p.aadhaarNumber | aadhaar }}</td>
+            <td>{{ p.villageOrCity }}, {{ p.district }}</td>
+            <td>{{ p.state }}</td>
+            <td>{{ p.createdAt | date: 'dd MMM yyyy' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty">
+              {{ patients().length ? 'No patients match your filter.' : 'No patients registered yet.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

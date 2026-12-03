@@ -1,0 +1,218 @@
+<header class="page-header">
+  <div>
+    <h1>Patient registration</h1>
+    <p class="muted">Fields marked <span class="req">*</span> are mandatory.</p>
+  </div>
+</header>
+
+@if (saved(); as patient) {
+  <section class="alert alert-success" role="status" data-testid="registration-success">
+    <h2>Patient registered</h2>
+    <p>
+      <strong>{{ patient.fullName }}</strong> — Patient ID <strong data-testid="new-patient-id">{{ patient.id }}</strong>,
+      Aadhaar {{ patient.aadhaarNumber | aadhaar }}
+    </p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" (click)="registerAnother()">Register another patient</button>
+      @if (auth.hasAnyRole('DOCTOR', 'ADMIN')) {
+        <a class="btn" [routerLink]="['/patients', patient.id]">View record</a>
+      }
+    </div>
+  </section>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="card form-grid" aria-label="Patient registration form">
+    @if (formError(); as message) {
+      <div class="alert alert-error" role="alert" data-testid="form-error">{{ message }}</div>
+    }
+
+    <fieldset>
+      <legend>Personal details</legend>
+      <div class="grid">
+        <label class="field span-2">
+          <span>Full name <span class="req">*</span></span>
+          <div class="with-mic">
+            <input formControlName="fullName" autocomplete="name" maxlength="150" [attr.aria-invalid]="!!error('fullName')" />
+            <app-voice-input [control]="form.controls.fullName" label="full name" [maxLength]="150" />
+          </div>
+          @if (error('fullName'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+
+        <label class="field">
+          <span>Date of birth <span class="req">*</span></span>
+          <input type="date" formControlName="dateOfBirth" min="1900-01-01" [max]="today" [attr.aria-invalid]="!!error('dateOfBirth')" />
+          @if (error('dateOfBirth'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+
+        <label class="field">
+          <span>Gender <span class="req">*</span></span>
+          <select formControlName="gender" [attr.aria-invalid]="!!error('gender')">
+            <option value="" disabled>Select</option>
+            @for (g of genders; track g) { <option [value]="g">{{ g }}</option> }
+          </select>
+          @if (error('gender'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+
+        <label class="field">
+          <span>Blood group</span>
+          <select formControlName="bloodGroup">
+            <option value="">Unknown</option>
+            @for (b of bloodGroups; track b) { <option [value]="b">{{ b }}</option> }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Marital status</span>
+          <select formControlName="maritalStatus">
+            <option value="">Select</option>
+            @for (m of maritalStatuses; track m) { <option [value]="m">{{ m }}</option> }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Occupation</span>
+          <div class="with-mic">
+            <input formControlName="occupation" maxlength="100" />
+            <app-voice-input [control]="form.controls.occupation" label="occupation" [maxLength]="100" />
+          </div>
+          @if (error('occupation'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+
+        <label class="field">
+          <span>Preferred language</span>
+          <select formControlName="preferredLanguage">
+            @for (l of languages; track l) { <option [value]="l">{{ l }}</option> }
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Identity &amp; contact</legend>
+      <div class="grid">
+        <label class="field">
+          <span>Aadhaar number <span class="req">*</span></span>
+          <input formControlName="aadhaarNumber" appDigitsOnly inputmode="numeric" maxDigits="12"
+                 autocomplete="off" placeholder="12 digits" [attr.aria-invalid]="!!error('aadhaarNumber')" />
+          @if (error('aadhaarNumber'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+
+        <label class="field">
+          <span>Mobile number <span class="req">*</span></span>
+          <div class="prefixed">
+            <span class="prefix" aria-hidden="true">+91</span>
+            <input formControlName="mobileNumber" appDigitsOnly inputmode="tel" maxDigits="10" autocomplete="tel-national"
+                   placeholder="98765 43210" aria-label="Mobile number (10 digits)" [attr.aria-invalid]="!!error('mobileNumber')" />
+          </div>
+          @if (error('mobileNumber'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+
+        <label class="field">
+          <span>Email</span>
+          <input type="email" formControlName="email" autocomplete="email" maxlength="100" [attr.aria-invalid]="!!error('email')" />
+          @if (error('email'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Address</legend>
+      <div class="grid">
+        <label class="field">
+          <span>House / Flat no.</span>
+          <input formControlName="houseNo" maxlength="50" />
+        </label>
+
+        <label class="field span-2">
+          <span>Street / Locality</span>
+          <div class="with-mic">
+            <input formControlName="street" maxlength="150" />
+            <app-voice-input [control]="form.controls.street" label="street or locality" [maxLength]="150" />
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Village / City <span class="req">*</span></span>
+          <div class="with-mic">
+            <input formControlName="villageOrCity" maxlength="100" [attr.aria-invalid]="!!error('villageOrCity')" />
+            <app-voice-input [control]="form.controls.villageOrCity" label="village or city" [maxLength]="100" />
+          </div>
+          @if (error('villageOrCity'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+
+        <label class="field">
+          <span>District <span class="req">*</span></span>
+          <div class="with-mic">
+            <input formControlName="district" maxlength="100" [attr.aria-invalid]="!!error('district')" />
+            <app-voice-input [control]="form.controls.district" label="district" [maxLength]="100" />
+          </div>
+          @if (error('district'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+
+        <label class="field">
+          <span>State / UT <span class="req">*</span></span>
+          <select formControlName="state" [attr.aria-invalid]="!!error('state')">
+            <option value="" disabled>Select</option>
+            @for (s of states; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+          @if (error('state'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+
+        <label class="field">
+          <span>PIN code <span class="req">*</span></span>
+          <input formControlName="pinCode" appDigitsOnly inputmode="numeric" maxDigits="6" autocomplete="postal-code"
+                 [attr.aria-invalid]="!!error('pinCode')" />
+          @if (error('pinCode'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Emergency contact</legend>
+      <div class="grid">
+        <label class="field">
+          <span>Name</span>
+          <div class="with-mic">
+            <input formControlName="emergencyContactName" maxlength="150" />
+            <app-voice-input [control]="form.controls.emergencyContactName" label="emergency contact name" [maxLength]="150" />
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Relation</span>
+          <select formControlName="emergencyContactRelation">
+            <option value="">Select</option>
+            @for (r of relations; track r) { <option [value]="r">{{ r }}</option> }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Mobile</span>
+          <div class="prefixed">
+            <span class="prefix" aria-hidden="true">+91</span>
+            <input formControlName="emergencyContactMobile" appDigitsOnly inputmode="tel" maxDigits="10"
+                   aria-label="Emergency contact mobile (10 digits)" [attr.aria-invalid]="!!error('emergencyContactMobile')" />
+          </div>
+          @if (error('emergencyContactMobile'); as e) { <small class="error">{{ e }}</small> }
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Comments</legend>
+      <label class="field">
+        <span>Comments <small class="muted">(not saved yet — click the mic and speak, up to 10 minutes)</small></span>
+        <div class="with-mic">
+          <textarea [formControl]="comments" rows="6" data-testid="comments"></textarea>
+          <app-voice-input [control]="comments" label="comments" [continuous]="true" [maxMinutes]="10" />
+        </div>
+      </label>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        {{ submitting() ? 'Registering…' : 'Register patient' }}
+      </button>
+      <button type="button" class="btn" (click)="reset()" [disabled]="submitting()">Clear</button>
+    </div>
+  </form>
+}

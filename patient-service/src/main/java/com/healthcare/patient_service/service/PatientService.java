@@ -1,6 +1,7 @@
 package com.healthcare.patient_service.service;
 
 import com.healthcare.patient_service.entity.Patient;
+import com.healthcare.patient_service.exception.PatientNotFoundException;
 import com.healthcare.patient_service.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -23,16 +24,16 @@ public class PatientService {
 
     public Patient getPatientById(Long id){
         return repo.findById(id).
-                orElseThrow(()->new RuntimeException("Patient not found with id "+ id));
+                orElseThrow(()->new PatientNotFoundException("Patient not found with id "+ id));
     }
 
     public Patient getPatientByAadhaarNumber(String aadharNo){
         return repo.findByAadhaarNumber(aadharNo).
-                orElseThrow(()-> new RuntimeException("Patient not found with Aadhaar "+ aadharNo));
+                orElseThrow(()-> new PatientNotFoundException("Patient not found with Aadhaar "+ aadharNo));
     }
 
     public Patient getPatientByMobileNumber(String mobileNo){
         return repo.findByMobileNumber(mobileNo).
-                orElseThrow(()->new RuntimeException("Patient not found with MobileNumber "+ mobileNo));
+                orElseThrow(()->new PatientNotFoundException("Patient not found with MobileNumber "+ mobileNo));
     }
 }

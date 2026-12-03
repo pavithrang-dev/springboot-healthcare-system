@@ -10,6 +10,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 @Entity
 @Table(name = "patients")
 public class Patient {
@@ -17,10 +23,15 @@ public class Patient {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @NotBlank(message = "Full name is required")
+    @Size(max = 150)
     @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
+    @NotNull(message = "Date of birth is required")
+    @Past(message = "Date of birth must be in the past")
     @Column(name = "date_of_birth", nullable = false)
     private LocalDate dateOfBirth;
+    @NotBlank(message = "Gender is required")
     @Column(nullable = false, length = 15)
     private String gender;
     @Column(name = "blood_group", length = 5)
@@ -31,10 +42,16 @@ public class Patient {
     private String occupation;
     @Column(name = "preferred_language", length = 30)
     private String preferredLanguage = "English";
+    // UIDAI: 12 digits, never starts with 0 or 1
+    @NotBlank(message = "Aadhaar number is required")
+    @Pattern(regexp = "^[2-9]\\d{11}$", message = "Aadhaar must be 12 digits and cannot start with 0 or 1")
     @Column(name = "aadhaar_number", nullable = false, unique = true, length = 12)
     private String aadhaarNumber;
+    @NotBlank(message = "Mobile number is required")
+    @Pattern(regexp = "^\\+91[6-9]\\d{9}$", message = "Mobile must be +91 followed by 10 digits starting with 6-9")
     @Column(name = "mobile_number", nullable = false, length = 13)
     private String mobileNumber;
+    @Email(message = "Email format is invalid")
     @Column(length = 100)
     private String email;
 
@@ -42,12 +59,17 @@ public class Patient {
     private String houseNo;
     @Column(length = 150)
     private String street;
+    @NotBlank(message = "Village/City is required")
     @Column(name = "village_or_city", nullable = false, length = 100)
     private String villageOrCity;
+    @NotBlank(message = "District is required")
     @Column(nullable = false, length = 100)
     private String district;
+    @NotBlank(message = "State is required")
     @Column(nullable = false, length = 50)
     private String state;
+    @NotBlank(message = "PIN code is required")
+    @Pattern(regexp = "^[1-9]\\d{5}$", message = "PIN code must be 6 digits and cannot start with 0")
     @Column(name = "pin_code", nullable = false, length = 6)
     private String pinCode;
 
@@ -55,6 +77,7 @@ public class Patient {
     private String emergencyContactName;
     @Column(name = "emergency_contact_relation", length = 50)
     private String emergencyContactRelation;
+    @Pattern(regexp = "^\\+91[6-9]\\d{9}$", message = "Emergency mobile must be +91 followed by 10 digits starting with 6-9")
     @Column(name = "emergency_contact_mobile", length = 13)
     private String emergencyContactMobile;
 

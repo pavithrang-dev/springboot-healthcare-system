@@ -45,6 +45,16 @@ This project currently includes:
  - Layered architecture
  - Loose coupling between services
 
+## Frontend — `patient-ui/` (Angular 21)
+
+Patient registration UI (Aadhaar, +91 mobile, PIN code) with JWT login and role-based screens
+(Receptionist → register; Doctor → list/view; Admin → all + Aadhaar search).
+See [patient-ui/README.md](patient-ui/README.md) for setup, structure and design decisions.
+
+```powershell
+cd patient-ui; npm install; npm start   # http://localhost:4200 (proxies /api -> :8080)
+```
+
 ## Future Enhancements
 
  - OpenFeign Client

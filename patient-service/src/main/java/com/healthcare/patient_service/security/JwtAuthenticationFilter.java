@@ -56,6 +56,11 @@ public class JwtAuthenticationFilter  extends OncePerRequestFilter  {
         final String jwt = authHeader.substring(7);
 
         // ── Step 3: Extract username from token ──
+        // Expired/tampered tokens throw here; treat as anonymous so the entry point returns 401 (not 500)
+        if (!jwtService.isTokenValid(jwt)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
         final String username = jwtService.extractUsername(jwt);
 
         // ── Step 4: If we got a username AND user is not already authenticated ──

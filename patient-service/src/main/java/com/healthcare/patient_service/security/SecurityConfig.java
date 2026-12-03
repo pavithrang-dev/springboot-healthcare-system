@@ -2,6 +2,8 @@ package com.healthcare.patient_service.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,16 +31,20 @@ public class SecurityConfig {
     }
 
 
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http){
         http.csrf(csrf->csrf.disable())
                 .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // Without this, Spring returns 403 for missing/expired tokens; Angular needs 401 to trigger re-login
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth->auth
                         .requestMatchers("/api/auth/**").permitAll()       // login endpoint
-                        .requestMatchers("/swagger-ui/**").permitAll()     // Swagger docs
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html").permitAll()     // Swagger docs
                         .requestMatchers("/v3/api-docs/**").permitAll()    // OpenAPI JSON
                         .requestMatchers("/actuator/health").permitAll() // health check
+                        .requestMatchers("/error").permitAll()
 
-                        .requestMatchers(HttpMethod.POST,"api/patients").hasAnyRole("RECEPTIONIST","ADMIN")
+                        .requestMatchers(HttpMethod.POST,"/api/patients").hasAnyRole("RECEPTIONIST","ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/patients").hasAnyRole("DOCTOR", "ADMIN")
                         .requestMatchers("/api/patients/aadhaar/**").hasRole("ADMIN")
                         .requestMatchers("/api/patients/id/**").hasAnyRole("DOCTOR", "ADMIN")

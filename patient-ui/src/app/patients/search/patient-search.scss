@@ -1,0 +1,15 @@
+.search-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+
+  h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+  }
+
+  .field {
+    margin-bottom: 1rem;
+  }
+}

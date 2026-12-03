@@ -1,0 +1,40 @@
+<header class="page-header">
+  <h1>Find a patient</h1>
+</header>
+
+<div class="search-grid">
+  <form class="card" [formGroup]="idForm" (ngSubmit)="searchById()" aria-label="Search by patient ID">
+    <h2>By patient ID</h2>
+    <label class="field">
+      <span>Patient ID</span>
+      <input formControlName="id" appDigitsOnly inputmode="numeric" maxDigits="12" />
+      @if (idForm.controls.id.touched && idForm.controls.id.invalid) {
+        <small class="error">Enter a valid patient ID</small>
+      }
+    </label>
+    <button type="submit" class="btn btn-primary">Open record</button>
+  </form>
+
+  @if (canSearchAadhaar) {
+    <form class="card" [formGroup]="aadhaarForm" (ngSubmit)="searchByAadhaar()" aria-label="Search by Aadhaar">
+      <h2>By Aadhaar <span class="badge">Admin</span></h2>
+      <label class="field">
+        <span>Aadhaar number</span>
+        <input formControlName="aadhaar" appDigitsOnly inputmode="numeric" maxDigits="12" autocomplete="off" />
+        @if (aadhaarForm.controls.aadhaar.touched && aadhaarForm.controls.aadhaar.invalid) {
+          <small class="error">Aadhaar must be 12 digits and cannot start with 0 or 1</small>
+        }
+      </label>
+      <button type="submit" class="btn btn-primary" [disabled]="searching()">
+        {{ searching() ? 'Searching…' : 'Search' }}
+      </button>
+    </form>
+  }
+</div>
+
+@if (error(); as message) {
+  <div class="alert alert-error" role="alert" data-testid="search-error">{{ message }}</div>
+}
+@if (result(); as p) {
+  <app-patient-card [patient]="p" />
+}

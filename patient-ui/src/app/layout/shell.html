@@ -1,0 +1,27 @@
+<header class="topbar">
+  <a class="brand" [routerLink]="auth.homeRoute()">
+    <span class="logo" aria-hidden="true">✚</span>
+    <span>Healthcare Portal</span>
+  </a>
+
+  <nav aria-label="Main">
+    @if (auth.hasAnyRole('RECEPTIONIST', 'ADMIN')) {
+      <a routerLink="/patients/register" routerLinkActive="active">Register</a>
+    }
+    @if (auth.hasAnyRole('DOCTOR', 'ADMIN')) {
+      <a routerLink="/patients" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Patients</a>
+      <a routerLink="/patients/search" routerLinkActive="active">Search</a>
+    }
+  </nav>
+
+  @if (auth.user(); as user) {
+    <div class="user">
+      <span class="who" data-testid="current-user">{{ user.username }} <span class="badge">{{ user.role }}</span></span>
+      <button type="button" class="btn btn-ghost" (click)="auth.logout()">Sign out</button>
+    </div>
+  }
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>

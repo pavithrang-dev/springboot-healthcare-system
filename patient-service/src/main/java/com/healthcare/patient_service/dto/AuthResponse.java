@@ -8,6 +8,7 @@ public class AuthResponse {
         this.token = token;
     }
 
-    private String getToken(){return token;}
+    // Must be public: Jackson serializes via getters, a private one produced "{}"
+    public String getToken(){return token;}
 
 }

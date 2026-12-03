@@ -115,6 +115,8 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: rcdev
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      # Compose auto-loads ./.env (git-ignored) and substitutes ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8080:8080"
     networks:

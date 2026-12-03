@@ -1,6 +1,7 @@
 package com.healthcare.patient_service.controller;
 import com.healthcare.patient_service.entity.Patient;
 import com.healthcare.patient_service.service.PatientService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,7 +22,7 @@ public class PatientController {
     }
 
     @PostMapping
-    public ResponseEntity<Patient> registerPatient(@RequestBody Patient patient){
+    public ResponseEntity<Patient> registerPatient(@Valid @RequestBody Patient patient){
          Patient saved = service.registerPatient(patient);
          return new ResponseEntity<>(saved,HttpStatus.CREATED);
     }

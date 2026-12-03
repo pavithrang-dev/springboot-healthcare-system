@@ -1,0 +1,47 @@
+<main class="login-page">
+  <form class="card login-card" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-label="Sign in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">✚</span>
+      <div>
+        <h1>Healthcare Portal</h1>
+        <p class="muted">Patient registration system</p>
+      </div>
+    </div>
+
+    @if (reason() === 'expired') {
+      <div class="alert alert-info" role="status">Your session has expired. Please sign in again.</div>
+    }
+    @if (error(); as message) {
+      <div class="alert alert-error" role="alert" data-testid="login-error">{{ message }}</div>
+    }
+
+    <label class="field">
+      <span>Username</span>
+      <input formControlName="username" autocomplete="username" autofocus />
+      @if (form.controls.username.touched && form.controls.username.invalid) {
+        <small class="error">Username is required</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Password</span>
+      <input type="password" formControlName="password" autocomplete="current-password" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small class="error">Password is required</small>
+      }
+    </label>
+
+    <button type="submit" class="btn btn-primary block" [disabled]="submitting()">
+      {{ submitting() ? 'Signing in…' : 'Sign in' }}
+    </button>
+
+    <details class="demo">
+      <summary>Demo accounts (POC only)</summary>
+      <ul>
+        <li><code>reception</code> / <code>reception123</code> — register patients</li>
+        <li><code>doctor</code> / <code>doctor123</code> — view &amp; search by ID</li>
+        <li><code>admin</code> / <code>admin123</code> — everything + Aadhaar search</li>
+      </ul>
+    </details>
+  </form>
+</main>

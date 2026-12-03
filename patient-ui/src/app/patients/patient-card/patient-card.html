@@ -1,0 +1,41 @@
+@let p = patient();
+<article class="card" data-testid="patient-card">
+  <header class="card-header">
+    <div>
+      <h2>{{ p.fullName }}</h2>
+      <p class="muted">Patient ID {{ p.id }} · {{ p.gender }} · {{ age() }} yrs</p>
+    </div>
+    <span class="badge" [class.badge-inactive]="!p.isActive">{{ p.isActive ? 'Active' : 'Inactive' }}</span>
+  </header>
+
+  <dl class="details">
+    <div><dt>Date of birth</dt><dd>{{ p.dateOfBirth | date: 'dd MMM yyyy' }}</dd></div>
+    <div><dt>Blood group</dt><dd>{{ p.bloodGroup || '—' }}</dd></div>
+    <div><dt>Marital status</dt><dd>{{ p.maritalStatus || '—' }}</dd></div>
+    <div><dt>Occupation</dt><dd>{{ p.occupation || '—' }}</dd></div>
+    <div><dt>Preferred language</dt><dd>{{ p.preferredLanguage || '—' }}</dd></div>
+    <div>
+      <dt>Aadhaar</dt>
+      <dd>
+        <span data-testid="aadhaar-value">{{ p.aadhaarNumber | aadhaar: revealAadhaar() }}</span>
+        <button type="button" class="link-btn" (click)="revealAadhaar.set(!revealAadhaar())">
+          {{ revealAadhaar() ? 'Hide' : 'Show' }}
+        </button>
+      </dd>
+    </div>
+    <div><dt>Mobile</dt><dd>{{ p.mobileNumber }}</dd></div>
+    <div><dt>Email</dt><dd>{{ p.email || '—' }}</dd></div>
+    <div class="wide"><dt>Address</dt><dd>{{ address() }}</dd></div>
+    <div>
+      <dt>Emergency contact</dt>
+      <dd>
+        @if (p.emergencyContactName) {
+          {{ p.emergencyContactName }}
+          @if (p.emergencyContactRelation) { ({{ p.emergencyContactRelation }}) }
+          @if (p.emergencyContactMobile) { · {{ p.emergencyContactMobile }} }
+        } @else { — }
+      </dd>
+    </div>
+    <div><dt>Registered</dt><dd>{{ p.createdAt | date: 'dd MMM yyyy, HH:mm' }}</dd></div>
+  </dl>
+</article>
